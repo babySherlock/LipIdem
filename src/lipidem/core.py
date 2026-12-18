@@ -56,7 +56,7 @@ def parse_lipid(name: str) -> dict:
     unknown = dict(Class=cl, TotalC=None, TotalDB=None, Chains=[],
                    Resolution='unknown', Ether=None)
     if '(' not in name or ')' not in name:
-        return unknown
+        return {**unknown, 'Class': None}
     if name.count(')') > 1:
         return {**unknown, 'Resolution': 'ambiguous'}
     inside = name.split('(', 1)[1].split(')', 1)[0]
@@ -117,7 +117,9 @@ def structural_similarity(annotations):
     for i, a in enumerate(rows):
         for j in range(i, p):
             b = rows[j]
-            parts = [(.25, float(a['Class'] == b['Class']))]
+            parts = []
+            if a['Class'] is not None and b['Class'] is not None:
+                parts.append((.25, float(a['Class'] == b['Class'])))
             for key, weight, scale in [('TotalC', .15, 4), ('TotalDB', .15, 2)]:
                 if pd.notna(a[key]) and pd.notna(b[key]):
                     parts.append((weight, np.exp(-abs(a[key] - b[key]) / scale)))
@@ -302,6 +304,7 @@ def extract_core(lipids: pd.DataFrame, target: str, *, config=None,
     metadata = dict(config=asdict(cfg), target=target, n_samples=len(raw),
                     n_input_fields=lipids.shape[1], n_analyzed_fields=len(names),
                     excluded_constant_or_covariate_explained_fields=excluded,
+                    n_unparsed_structure_fields=int(ann.Resolution.eq('unknown').sum()),
                     n_core_fields=len(core), n_core_annotation_groups=core.Annotation_group.nunique(),
                     core_score_variance_explained=explained,
                     covariates=[] if covariates is None else list(covariates.columns),

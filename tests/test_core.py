@@ -115,3 +115,9 @@ def test_correlation_matches_direct_sum(matrix):
     expected = np.einsum('ki,kj->ij', zz, zz)
     np.testing.assert_allclose(c, expected, atol=1e-12)
     assert np.isfinite(c).all()
+
+
+def test_opaque_feature_names_have_neutral_structure():
+    ann = annotate(['lipid_001', 'lipid_002'])
+    assert ann.Class.isna().all()
+    np.testing.assert_allclose(structural_similarity(ann), .5)
