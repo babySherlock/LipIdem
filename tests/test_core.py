@@ -121,3 +121,8 @@ def test_opaque_feature_names_have_neutral_structure():
     ann = annotate(['lipid_001', 'lipid_002'])
     assert ann.Class.isna().all()
     np.testing.assert_allclose(structural_similarity(ann), .5)
+
+
+def test_sample_ids_preserve_leading_zeroes(tmp_path):
+    p = tmp_path/'ids.csv';p.write_text('SampleID,PC(1:0),PC(2:0)\n001,1,2\n010,2,3\n')
+    assert read_table(p).index.tolist() == ['001', '010']

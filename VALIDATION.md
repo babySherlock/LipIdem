@@ -1,6 +1,6 @@
 # Validation of v0.1.0
 
-- 15 automated tests passed locally under Python 3.9.
+- 16 automated tests passed locally under Python 3.9.
 - Full default 100-outer-bootstrap synthetic example returned the expected 8-field PC-related synthetic core.
 - Repeated synthetic runs return identical coassignment results with the same seed.
 - Correlation is independently compared with a direct sum implementation.

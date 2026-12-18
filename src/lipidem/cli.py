@@ -16,7 +16,8 @@ def read_table(path, *, index=True):
     p = Path(path)
     if p.suffix.lower() in ('.xlsx', '.xlsm'):
         try:
-            return pd.read_excel(p, index_col=0 if index else None)
+            return pd.read_excel(p, index_col=0 if index else None,
+                                 converters={0: lambda v: str(v).strip()} if index else None)
         except ImportError as e:
             raise ValueError('Excel support requires pip install "LipIdem[excel]"') from e
     sep = '\t' if p.suffix.lower() in ('.tsv', '.txt') else ','
@@ -26,7 +27,8 @@ def read_table(path, *, index=True):
     names = header[1:] if index else header
     if len(names) != len(set(names)):
         raise ValueError('Duplicate lipid column names in input file')
-    return pd.read_csv(p, sep=sep, index_col=0 if index else None)
+    return pd.read_csv(p, sep=sep, index_col=0 if index else None,
+                       converters={0: lambda v: str(v).strip()} if index else None)
 
 
 def main(argv=None):
